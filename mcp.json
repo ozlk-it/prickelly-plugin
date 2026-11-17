@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "prickelly": {
+      "url": "https://api.prickelly.app/mcp"
+    }
+  }
+}
