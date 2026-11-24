@@ -1,59 +1,87 @@
-# Prickelly for Cursor and Grok Bot
+# Prickelly for Cursor
 
-Official [Prickelly](https://prickelly.app) plugin. It connects an assistant to the existing Model Context Protocol server so it can search the catalogue, read a price history, list real deals, and manage watches.
+Official [Prickelly](https://prickelly.app) plugin by **OZLK**. It connects the Cursor agent to Prickelly's hosted Model Context Protocol (MCP) server, so the agent can search store prices, read a dated price history, list real price drops, and manage price watches.
 
-Publisher: **OZLK**. Support: [hello@prickelly.app](mailto:hello@prickelly.app). License: [MIT](./LICENSE).
+- Publisher: **OZLK**
+- Support: [hello@prickelly.app](mailto:hello@prickelly.app)
+- License: [MIT](./LICENSE)
+- Privacy: [prickelly.app/privacy](https://prickelly.app/privacy) · Terms: [prickelly.app/terms](https://prickelly.app/terms) · MCP overview: [prickelly.app/mcp](https://prickelly.app/mcp)
 
-Privacy: [prickelly.app/privacy](https://prickelly.app/privacy). Terms: [prickelly.app/terms](https://prickelly.app/terms). MCP overview: [prickelly.app/mcp](https://prickelly.app/mcp).
+Prickelly is free to use. Live market today: **Turkey** (Trendyol, Hepsiburada, Amazon.com.tr). Other markets are not live yet.
 
-## What it provides
+## What it contains
 
-The plugin points at `https://api.prickelly.app/mcp` (Streamable HTTP). It does not ship a local server or any secrets.
+| Component | Path | Purpose |
+| --- | --- | --- |
+| Manifest | `.cursor-plugin/plugin.json` | Plugin name `prickelly`, metadata, logo |
+| MCP server | `mcp.json` | Remote Streamable HTTP server at `https://api.prickelly.app/mcp` |
+| Skill | `skills/prickelly/SKILL.md` | Tells the agent when and how to use the tools |
+| Logo | `assets/logo.svg` (PNG sizes alongside) | Marketplace icon |
+
+The plugin ships no local server, no scripts, no hooks, and no secrets. There are no `${VAR}` placeholders to configure.
+
+## Tools
 
 | Tool | What it does | Sign-in |
 | --- | --- | --- |
-| `search_products` | Search the catalogue | No |
-| `get_price_history` | History and a short verdict for one product | No |
-| `get_deals` | Real price drops from the last 7 days | No |
-| `add_watch`, `list_watches`, `remove_watch` | The signed-in user's watches | OAuth 2.1 |
+| `search_products` | Search the catalogue; returns current price, marketplace, shop URL and a Prickelly history link | No |
+| `get_price_history` | Price history for one product (Prickelly id, shop id, or product URL): recent points, min, max, current, and a short verdict | No |
+| `get_deals` | Real price drops from the last 7 days, optionally filtered by marketplace | No |
+| `add_watch` | Watch a product, with an optional target price. Sends a confirmation email; alerts start after the user confirms | Yes |
+| `list_watches` | List the signed-in user's watches | Yes |
+| `remove_watch` | Remove one watch by watch id or product URL/id | Yes |
 
-Prices are live for Turkey (Trendyol, Hepsiburada, Amazon TR). Output language follows the `lang` parameter and defaults to Turkish.
+Output language follows the `lang` parameter (`tr` or `en`) and defaults to Turkish.
 
-A skill, `skills/prickelly/SKILL.md`, tells the assistant when to use those tools.
+## Authentication
 
-## Install from the marketplace
+Search, price history and deals need no account. The watch tools need a Prickelly account and use **OAuth 2.1** (authorization code + PKCE, dynamic client registration):
 
-When the listing is live, open **Connect Apps** in Cursor or Grok Bot, search for **Prickelly**, add it, and finish the Prickelly sign-in if you want watches.
+- Protected resource metadata: `https://api.prickelly.app/.well-known/oauth-protected-resource`
+- Authorization server metadata: `https://api.prickelly.app/.well-known/oauth-authorization-server`
+- Scope: `prickelly.watches`
 
-## Use it before the listing
+Cursor shows the Prickelly sign-in the first time you authenticate the server. Do not paste API keys or tokens into `mcp.json`.
 
-### Custom connector (Grok Bot and Cursor)
+## Installation
 
-1. Open **Connect Apps** and choose **Add a custom connector**.
-2. Type: Remote HTTPS.
-3. Server URL: `https://api.prickelly.app/mcp`.
-4. Leave headers and client secrets empty. The server supports OAuth 2.1 with dynamic client registration.
-5. Add the plugin, then sign in when you need watches.
+### From the Cursor Marketplace
 
-You can also ask the bot: "Add the MCP server at https://api.prickelly.app/mcp as a custom connector called Prickelly."
+Once the listing is approved: open **Customize → Plugins** in Cursor (or [cursor.com/marketplace](https://cursor.com/marketplace)), search for **Prickelly**, and install it. Sign in to Prickelly when Cursor asks, if you want watches.
 
-### Local plugin (Cursor)
+### Before the listing: add the MCP server directly
 
-1. Clone this repository.
-2. In Cursor, install it as a local plugin from the repo root (Customize → plugins).
-3. Sign in through the OAuth prompt when a watch tool needs your account.
+Add this to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (one project):
 
-Redirect URLs Cursor uses, if you ever register a static OAuth client (not required today):
+```json
+{
+  "mcpServers": {
+    "prickelly": {
+      "url": "https://api.prickelly.app/mcp"
+    }
+  }
+}
+```
 
-- `https://www.cursor.com/agents/mcp/oauth/callback` (web and agents)
-- `http://localhost:8787/callback` (desktop)
+Then enable **prickelly** in Cursor's MCP settings. Leave headers empty; Cursor handles OAuth for the watch tools.
+
+### As a local plugin
+
+1. `git clone https://github.com/ozulkuomer/prickelly-plugin`
+2. Install the cloned folder as a local plugin from **Customize → Plugins** in Cursor.
+
+## Example prompts
+
+- "Is ₺12,999 a good price for a Roborock S8 Pro on Trendyol?"
+- "What has Prima Premium Care size 5 sold for on Hepsiburada over the last 30 days?"
+- "Show me this week's real price drops."
+- "Watch this product and email me if the price drops below ₺1,000."
 
 ## Reviewer notes
 
-- Searching, price history and deals work without an account.
-- To test watches, create a free Prickelly account at [prickelly.app](https://prickelly.app) and approve the OAuth prompt.
-- A new watch sends a confirmation email; alerts start only after the user taps that link.
-- The publisher name must appear as **OZLK**, not a longer company name.
+1. Install the plugin (or add the MCP server above).
+2. Without an account, ask: "Search Prickelly for airfryer" and "Show me Prickelly deals." `search_products`, `get_price_history` and `get_deals` answer immediately.
+3. To test watches, create a free account at [prickelly.app](https://prickelly.app), approve the OAuth prompt, then ask the agent to watch a product from the search results. A confirmation email is sent; the watch becomes active only after that link is tapped.
 
 ## Layout
 
@@ -63,7 +91,10 @@ Redirect URLs Cursor uses, if you ever register a static OAuth client (not requi
 ├── mcp.json
 ├── skills/prickelly/SKILL.md
 ├── assets/logo.svg
+├── assets/logo-256.png
 ├── assets/logo-512.png
+├── assets/logo-1024.png
+├── assets/og-image.png
 ├── LICENSE
 └── README.md
 ```

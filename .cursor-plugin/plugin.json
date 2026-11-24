@@ -1,8 +1,8 @@
 {
   "name": "prickelly",
   "displayName": "Prickelly",
-  "version": "1.0.0",
-  "description": "The price memory behind your AI shopping assistant. Search Turkish store prices, read a dated history, see real deals, and watch products.",
+  "version": "1.0.1",
+  "description": "Price memory for your AI assistant: search Turkish store prices (Trendyol, Hepsiburada, Amazon TR), read a dated price history with a short verdict, list real deals, and manage price watches.",
   "author": {
     "name": "OZLK",
     "email": "hello@prickelly.app"
@@ -10,7 +10,6 @@
   "homepage": "https://prickelly.app",
   "repository": "https://github.com/ozulkuomer/prickelly-plugin",
   "license": "MIT",
-  "publisher": "OZLK",
   "keywords": [
     "prices",
     "turkey",
@@ -22,6 +21,5 @@
   ],
   "logo": "assets/logo.svg",
   "skills": "skills/",
-  "mcpServers": "mcp.json",
-  "category": "Integrations"
+  "mcpServers": "mcp.json"
 }
