@@ -67,7 +67,7 @@ Then enable **prickelly** in Cursor's MCP settings. Leave headers empty; Cursor 
 
 ### As a local plugin
 
-1. `git clone https://github.com/ozulkuomer/prickelly-plugin`
+1. `git clone https://github.com/ozlk-it/prickelly-plugin`
 2. Install the cloned folder as a local plugin from **Customize → Plugins** in Cursor.
 
 ## Example prompts
